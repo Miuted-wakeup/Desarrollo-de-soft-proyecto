@@ -9,6 +9,8 @@ El sistema busca centralizar la información y ofrecer un espacio donde los clie
 
 La solución pretende mejorar el acceso a la información, reducir la dependencia de procesos manuales y facilitar la comunicación entre los clientes y la empresa.
 
+LINK DRIVE DOCUMENTACIÓN: https://drive.google.com/drive/folders/1ANIAfNvZDdWzqs6HAvdLBsMkUwnw-TsA?usp=sharing
+
 > **Estado del proyecto:** Fase inicial de análisis, definición de requerimientos y diseño de arquitectura.
 
 ## 2. Objetivos
