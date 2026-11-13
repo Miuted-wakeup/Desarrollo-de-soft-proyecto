@@ -292,3 +292,7 @@ Las convenciones de ramas, commits y revisión de cambios serán acordadas por e
 Este README es un documento vivo. Su contenido se actualizará conforme avance el análisis, el diseño, la implementación y las pruebas del Portal de Clientes.
 
 Las funcionalidades, tecnologías y decisiones arquitectónicas descritas como propuestas deberán validarse antes de considerarse definitivas.
+
+## Job Stories
+
+Las nueve Job Stories propuestas para el análisis del proyecto se encuentran en la carpeta [JobStories/](JobStories/).
