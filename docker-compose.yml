@@ -1,0 +1,40 @@
+services:
+  customers-db:
+    image: postgres:16-alpine
+    container_name: mapromet-customers-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CUSTOMERS_DB_USER:-customers_user}
+      POSTGRES_PASSWORD: ${CUSTOMERS_DB_PASSWORD:-customers_pass}
+      POSTGRES_DB: ${CUSTOMERS_DB_NAME:-mapromet_customers}
+    ports:
+      - "5433:5432"
+    volumes:
+      - customers_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CUSTOMERS_DB_USER:-customers_user} -d ${CUSTOMERS_DB_NAME:-mapromet_customers}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  customers-service:
+    build:
+      context: ./services/customers-service
+      dockerfile: Dockerfile
+    container_name: mapromet-customers-service
+    restart: unless-stopped
+    depends_on:
+      customers-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DATABASE_URL: postgresql://${CUSTOMERS_DB_USER:-customers_user}:${CUSTOMERS_DB_PASSWORD:-customers_pass}@customers-db:5432/${CUSTOMERS_DB_NAME:-mapromet_customers}?schema=clientes
+      AUTH_MODE: ${AUTH_MODE:-jwt}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars-secret}
+      GATEWAY_INTERNAL_SECRET: ${GATEWAY_INTERNAL_SECRET:-}
+    ports:
+      - "3002:3002"
+
+volumes:
+  customers_pgdata:

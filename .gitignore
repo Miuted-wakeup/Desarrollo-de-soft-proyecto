@@ -1,0 +1,17 @@
+# Dependencies & build
+node_modules/
+dist/
+coverage/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Local agent memory config
+.engram/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

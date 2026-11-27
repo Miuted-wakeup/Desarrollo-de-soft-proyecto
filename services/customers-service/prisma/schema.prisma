@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["clientes"]
+}
+
+/// Perfil comercial del cliente (esquema clientes, sin FK fisica hacia auth.usuarios por ADR-001/ADR-003)
+model Cliente {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId      String      @unique @map("usuario_id") @db.Uuid
+  razonSocial    String      @map("razon_social") @db.VarChar(150)
+  nit            String      @unique @db.VarChar(20)
+  nombreContacto String      @map("nombre_contacto") @db.VarChar(120)
+  telefono       String?     @db.VarChar(30)
+  correoContacto String?     @map("correo_contacto") @db.VarChar(150)
+  creadoEn       DateTime    @default(now()) @map("creado_en") @db.Timestamptz(6)
+  actualizadoEn  DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz(6)
+  direcciones    Direccion[]
+
+  @@map("clientes")
+  @@schema("clientes")
+}
+
+/// Direcciones de entrega o facturacion del cliente
+model Direccion {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clienteId    String  @map("cliente_id") @db.Uuid
+  direccion    String  @db.VarChar(200)
+  ciudad       String  @db.VarChar(80)
+  departamento String? @db.VarChar(80)
+  pais         String  @default("Colombia") @db.VarChar(60)
+  esPrincipal  Boolean @default(false) @map("es_principal")
+  cliente      Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@index([clienteId], map: "idx_direcciones_cliente_id")
+  @@map("direcciones")
+  @@schema("clientes")
+}
