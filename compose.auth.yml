@@ -1,0 +1,49 @@
+name: mapromet-esteban
+services:
+  auth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Define AUTH_DB_PASSWORD en .env}
+      POSTGRES_DB: mapromet_auth
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["auth_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d mapromet_auth"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: {context: ., target: migration}
+    environment:
+      DATABASE_URL: postgresql://auth_user:${AUTH_DB_PASSWORD}@auth-db:5432/mapromet_auth?schema=auth
+    depends_on:
+      auth-db: {condition: service_healthy}
+  auth:
+    build: {context: ., target: runtime}
+    command: ["node", "services/auth-service/dist/server.js"]
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://auth_user:${AUTH_DB_PASSWORD}@auth-db:5432/mapromet_auth?schema=auth
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  gateway:
+    build: {context: ., target: runtime}
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      AUTH_URL: http://auth:3001
+      CUSTOMERS_URL: ${CUSTOMERS_URL:-http://host.docker.internal:3002}
+      CATALOG_URL: ${CATALOG_URL:-http://host.docker.internal:3003}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      auth: {condition: service_healthy}
+volumes:
+  auth_data:

@@ -1,0 +1,38 @@
+name: Mapromet Auth and Gateway
+on:
+  push:
+    branches: [main, develop, 'esteban/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mapromet_test
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: mapromet_auth_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mapromet_test -d mapromet_auth_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://mapromet_test:local-test-only@localhost:5432/mapromet_auth_test?schema=auth
+      TEST_DATABASE_URL: postgresql://mapromet_test:local-test-only@localhost:5432/mapromet_auth_test?schema=auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run generate
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: docker build --target runtime -t mapromet-verify .
