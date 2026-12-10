@@ -1,10 +1,10 @@
 # Mapromet · Portal de Clientes
 
-Monorepo del equipo SOF 3 TEAM 1 — Desarrollo de Software III, Universidad del Valle. Entrega de Juan Esteban Campiño: API Gateway, Auth Service, contratos, ADRs y preparación común de servicios.
+Monorepo del equipo SOF 3 TEAM 1 — Desarrollo de Software III, Universidad del Valle. En esta rama desarrollo mi entrega como Juan Esteban Campiño: API Gateway, Auth Service, contratos, ADRs y preparación común de servicios.
 
 ## Estado de esta rama
 
-Auth y Gateway implementados con pruebas HTTP y PostgreSQL. Customers, Catalog, Orders y Requests contienen la estructura de T3T1-53; su lógica de negocio pertenece a sus responsables. Customers ya tiene implementación en la rama `gustavo`, pendiente de integración mediante su PR. Los documentos originales se conservan en `docs/`.
+Implementé Auth y Gateway y los validé con pruebas HTTP y PostgreSQL. Customers, Catalog, Orders y Requests contienen la estructura de T3T1-53; su lógica de negocio pertenece a sus responsables. Customers ya tiene implementación en la rama `gustavo`, pendiente de integración mediante su PR. Conservo los documentos originales en `docs/`.
 
 ## Empezar
 

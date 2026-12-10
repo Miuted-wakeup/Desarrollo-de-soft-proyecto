@@ -1,19 +1,19 @@
-# Entrega de Juan Esteban Campiño para Mapromet
+# Mi entrega para Mapromet
 
-Cuenta de publicación: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Se conserva el monorepo acordado en ADR-001; no se crea otro repositorio.
+Publico con mi cuenta: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Conservo el monorepo acordado en ADR-001 y trabajo en el repositorio compartido.
 
 ## Cobertura de las 32 asignaciones de Jira
 
-Las tareas se agrupan sin contar una historia y sus subtareas como funciones independientes. «Implementado» significa código y evidencia disponibles en esta rama; el cierre de Jira requiere revisión del equipo.
+Agrupo mis tareas sin contar una historia y sus subtareas como funciones independientes. «Implementado» significa código y evidencia disponibles en esta rama; el cierre de Jira requiere revisión del equipo.
 
 | Jira | Entrega concreta | Estado de entrega |
 | --- | --- | --- |
-| T3T1-17 | ADRs separados, revisión de propiedad de datos y contrato | Documentación lista; Drive pendiente |
+| T3T1-17 | ADRs separados, revisión de propiedad de datos y contrato | Documentación lista; archivos de Drive verificados |
 | T3T1-18 | ADR-001 conserva microservicios, Gateway y monorepo | Preparado para revisión |
 | T3T1-19 | ADR-002 conserva React/TypeScript y Node/Express/TypeScript | Preparado para revisión |
 | T3T1-20 | ADR-003 conserva PostgreSQL y propiedad por servicio; Auth sin FK externa | Preparado para revisión |
 | T3T1-21 | ADR-004 conserva JWT, RBAC y bcrypt; detalles en ADR-005 | Preparado para revisión |
-| T3T1-22 | Cuatro archivos individuales y enlaces en docs/adr/README.md | Subida a Drive requiere conexión |
+| T3T1-22 | Cuatro archivos individuales y enlaces en docs/adr/README.md | Cuatro ADRs existentes en Drive verificados |
 | T3T1-45 | Épica de acceso y seguridad cubierta por Auth y Gateway | Revisión e integración pendientes |
 | T3T1-53 | Monorepo de seis aplicaciones y paquete común | Implementado |
 | T3T1-76 | gateway y cinco directorios services | Implementado |
@@ -51,17 +51,14 @@ Las tareas se agrupan sin contar una historia y sus subtareas como funciones ind
 
 La prueba de compatibilidad se ejecuta con `CUSTOMERS_APP_PATH` apuntando al módulo compilado `dist/infrastructure/http/app.js` de una copia de la rama gustavo. Sin esa variable, el suite la marca explícitamente como omitida. La persistencia requiere `TEST_DATABASE_URL`; CI la proporciona.
 
-No se modificó `database/V1_MER.sql`: contiene relaciones interservicio señaladas por el informe original. Auth usa una migración propia sin esas FKs; no se aplica el MER general como instalador del servicio. Corregir globalmente los otros dominios requiere coordinación con sus responsables.
+No modifiqué `database/V1_MER.sql`: contiene relaciones interservicio señaladas por el informe original. Auth usa una migración propia sin esas FKs; no se aplica el MER general como instalador del servicio. Corregir globalmente los otros dominios requiere coordinación con sus responsables.
 
 ## Organización de GitHub Projects
 
-[Proyecto personal de Esteban](https://github.com/users/Esteban4-CRo/projects/3): nueve bloques de entrega con las 32 claves Jira, prioridad, área, estado y dependencia externa. GitHub impide vincular formalmente un proyecto de Esteban a un repositorio cuyo dueño es Miuted-wakeup; las referencias y el PR permiten navegar al código sin crear un repositorio duplicado. No se cerraron automáticamente las tareas de Jira.
+[Proyecto personal de Esteban](https://github.com/users/Esteban4-CRo/projects/3): nueve bloques de entrega con las 32 claves Jira, prioridad, área, estado y dependencia externa. GitHub impide vincular formalmente un proyecto de Esteban a un repositorio cuyo dueño es Miuted-wakeup; las referencias y el PR permiten navegar al código sin crear un repositorio duplicado. Mantengo las tareas de Jira abiertas hasta la revisión del equipo.
 
-## Skills aplicadas
+## Validación de mi entrega
 
-- `pdf`: extracción de las decisiones existentes para conservar su contenido y separar los ADRs.
-- `durable-test-collateral`: pruebas mantenidas junto con el proyecto, incluidas persistencia y concurrencia reales.
-- `security-best-practices` de OpenAI: Express con entradas validadas, límites, errores uniformes, secretos externos y propagación de identidad controlada.
-- `requirements-clarification`: distinguir decisiones pendientes del equipo de elecciones técnicas reversibles; Prisma se eligió por compatibilidad comprobada con Gustavo.
+Ejecuté 20 pruebas locales, incluidas persistencia en PostgreSQL y compatibilidad con Customers de Gustavo. Comprobé compilación, TypeScript, formato y auditoría de dependencias: cero vulnerabilidades. Construí los contenedores y verifiqué login, renovación, rechazo de replay y logout mediante Gateway → Auth → PostgreSQL. El primer CI de GitHub también terminó correctamente.
 
-Los acuerdos nuevos se documentan en ADR-005 como pendientes de revisión; no se atribuye al equipo una aprobación que no se ha obtenido.
+Documenté los acuerdos nuevos en ADR-005 para revisarlos con el equipo.

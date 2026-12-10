@@ -2,7 +2,7 @@
 
 Un repositorio, servicios independientes. Las ramas de trabajo se integran por pull request; no hacer push directo a main. Las decisiones aceptadas están en docs/adr y el contrato implementado en docs/contracts.
 
-Para el trabajo de Esteban: rama esteban/mapromet-auth-gateway, autor y cuenta de publicación Esteban4-CRo. Antes de publicar: gh api user --jq .login. Nunca configurar tokens en archivos del proyecto. No cambiar la identidad Git global.
+Para mi trabajo uso la rama esteban/mapromet-auth-gateway, y publico con mi cuenta Esteban4-CRo. Antes de publicar: gh api user --jq .login. Nunca configurar tokens en archivos del proyecto. No cambiar la identidad Git global.
 
 Ejecutar npm ci, npm run generate, npm run build, npm run typecheck y npm test. Para persistencia usar exclusivamente TEST_DATABASE_URL sobre una base terminada en _test; ver docs/operacion.md. Adjuntar evidencia al PR y relacionar las claves Jira. Una prueba con mocks no sustituye la prueba de persistencia.
 

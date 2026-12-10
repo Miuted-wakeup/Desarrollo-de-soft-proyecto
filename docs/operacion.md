@@ -53,4 +53,3 @@ GET /health confirma proceso HTTP, no dependencia de base. GET /ready de Auth co
 
 - https://www.prisma.io/docs/orm/v6/prisma-schema/overview/generators
 - https://expressjs.com/en/advanced/best-practice-security/
-- Skill security-best-practices de openai/skills: controles Express aplicados a código nuevo.
