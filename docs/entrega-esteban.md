@@ -1,6 +1,13 @@
 # Mi entrega para Mapromet
 
-Publico con mi cuenta: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Implemento la arquitectura de microservicios acordada en ADR-001: cinco servicios de dominio y un API Gateway. Organizo su código en el repositorio compartido; cada servicio conserva su proceso y sus datos.
+Publico con mi cuenta: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Implemento la arquitectura de microservicios acordada en ADR-001: cinco servicios de dominio y un API Gateway. Publico Auth y Gateway en repositorios independientes; el código de esta rama queda como antecedente de extracción.
+
+## Ubicaciones vigentes
+
+- [Auth Service](https://github.com/Esteban4-CRo/mapromet-auth-service): credenciales, sesiones, PostgreSQL y migraciones propias.
+- [API Gateway](https://github.com/Esteban4-CRo/mapromet-api-gateway): enrutamiento HTTP y validación de JWT.
+
+Los paths de código y las pruebas citados más abajo describen la entrega original de esta rama. Mantengo las versiones vigentes y sus resultados de CI en los repositorios separados.
 
 ## Cobertura de las 32 asignaciones de Jira
 
@@ -9,19 +16,19 @@ Agrupo mis tareas sin contar una historia y sus subtareas como funciones indepen
 | Jira | Entrega concreta | Estado de entrega |
 | --- | --- | --- |
 | T3T1-17 | ADRs separados, revisión de propiedad de datos y contrato | Documentación lista; archivos de Drive verificados |
-| T3T1-18 | ADR-001 conserva microservicios, Gateway y monorepo | Preparado para revisión |
+| T3T1-18 | ADR-001 conserva microservicios y Gateway; ADR-006 registra repositorios separados | Preparado para revisión |
 | T3T1-19 | ADR-002 conserva React/TypeScript y Node/Express/TypeScript | Preparado para revisión |
 | T3T1-20 | ADR-003 conserva PostgreSQL y propiedad por servicio; Auth sin FK externa | Preparado para revisión |
 | T3T1-21 | ADR-004 conserva JWT, RBAC y bcrypt; detalles en ADR-005 | Preparado para revisión |
 | T3T1-22 | Cuatro archivos individuales y enlaces en docs/adr/README.md | Cuatro ADRs existentes en Drive verificados |
 | T3T1-45 | Épica de acceso y seguridad cubierta por Auth y Gateway | Revisión e integración pendientes |
-| T3T1-53 | Cinco microservicios y Gateway en un repositorio común, con paquete técnico compartido | Implementado |
-| T3T1-76 | gateway y cinco directorios services | Implementado |
+| T3T1-53 | Repositorios independientes de Auth y Gateway; README, Docker y CI propios | Implementado |
+| T3T1-76 | src, tests y configuración propios en cada repositorio de mi responsabilidad | Implementado |
 | T3T1-77 | Nombres, puertos, scripts, lockfile y configuración | Implementado |
 | T3T1-78 | Guía reproducible de instalación y ejecución | Implementado |
 | T3T1-54 | Preparación de aplicaciones y contrato de salud | Auth/Gateway listos; otros responsables integran su código |
 | T3T1-79 | API Gateway y Auth con Express y TypeScript | Implementado |
-| T3T1-80 | Compilación, typecheck y arranque por workspace | Implementado |
+| T3T1-80 | Compilación, typecheck y arranque independientes por repositorio | Implementado |
 | T3T1-81 | GET /health uniforme y /ready de Auth | Contrato implementado; Jhon valida entorno colectivo |
 | T3T1-58 | Contratos REST y OpenAPI | Implementado; aceptación del equipo pendiente |
 | T3T1-91 | Rutas de ACT-AUTH-01/02/03 y QRY-CLI-01 | Implementado |

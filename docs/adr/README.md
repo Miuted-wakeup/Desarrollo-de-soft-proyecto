@@ -1,6 +1,6 @@
 # Decisiones de arquitectura de Mapromet
 
-ADR-001 a ADR-004 conservan las decisiones aceptadas del registro original. ADR-005 concreta esta implementación y requiere revisión del equipo.
+ADR-001 a ADR-004 conservan las decisiones aceptadas del registro original. ADR-005 concreta la implementación. [ADR-006](ADR-006-repositorios-independientes.md) sustituye la organización en monorepo por repositorios independientes según la corrección de Esteban.
 
 - [ADR-001-arquitectura-microservicios](ADR-001-arquitectura-microservicios.md)
 - [ADR-002-stack-tecnologico](ADR-002-stack-tecnologico.md)
