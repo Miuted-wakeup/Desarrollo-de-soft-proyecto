@@ -1,5 +1,8 @@
 # Informe Técnico de Puntos Críticos — Portal de Clientes (Mapromet)
 
+> Conservo este documento como antecedente. Documento la arquitectura vigente de cinco microservicios y API Gateway, y su estado de implementación, en [arquitectura de microservicios](arquitectura-microservicios.md).
+
+
 **Propósito:** Alinear con el equipo (Arquitectura, Backend, DevOps/QA y PM) los vacíos y errores técnicos detectados en la documentación actual antes de consolidar la implementación del Sprint 1.  
 **Fuentes auditadas:** Documento Maestro, `ADR-001` a `ADR-004`, `Queries & Actions`, `Diagramas de Secuencia`, `JTBD` y `V1_MER.sql`.  
 **Historia de referencia (Sprint 1):** `T3T1-61` — *Consultar el perfil propio en Customers Service* (`T3T1-100`, `T3T1-101`, `T3T1-102`).

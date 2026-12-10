@@ -1,4 +1,7 @@
 
+
+> Conservo este documento como antecedente. Documento la arquitectura vigente de cinco microservicios y API Gateway, y su estado de implementación, en [arquitectura de microservicios](arquitectura-microservicios.md).
+
 # Portal de Clientes — Empresa de Plásticos
 
 ## 1. Descripción del proyecto

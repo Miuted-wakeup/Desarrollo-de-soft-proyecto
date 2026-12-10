@@ -1,6 +1,6 @@
 # Mi entrega para Mapromet
 
-Publico con mi cuenta: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Conservo el monorepo acordado en ADR-001 y trabajo en el repositorio compartido.
+Publico con mi cuenta: **Esteban4-CRo**. Repositorio: `Miuted-wakeup/Desarrollo-de-soft-proyecto`. Rama: `esteban/mapromet-auth-gateway`. Implemento la arquitectura de microservicios acordada en ADR-001: cinco servicios de dominio y un API Gateway. Organizo su código en el repositorio compartido; cada servicio conserva su proceso y sus datos.
 
 ## Cobertura de las 32 asignaciones de Jira
 
@@ -15,7 +15,7 @@ Agrupo mis tareas sin contar una historia y sus subtareas como funciones indepen
 | T3T1-21 | ADR-004 conserva JWT, RBAC y bcrypt; detalles en ADR-005 | Preparado para revisión |
 | T3T1-22 | Cuatro archivos individuales y enlaces en docs/adr/README.md | Cuatro ADRs existentes en Drive verificados |
 | T3T1-45 | Épica de acceso y seguridad cubierta por Auth y Gateway | Revisión e integración pendientes |
-| T3T1-53 | Monorepo de seis aplicaciones y paquete común | Implementado |
+| T3T1-53 | Cinco microservicios y Gateway en un repositorio común, con paquete técnico compartido | Implementado |
 | T3T1-76 | gateway y cinco directorios services | Implementado |
 | T3T1-77 | Nombres, puertos, scripts, lockfile y configuración | Implementado |
 | T3T1-78 | Guía reproducible de instalación y ejecución | Implementado |

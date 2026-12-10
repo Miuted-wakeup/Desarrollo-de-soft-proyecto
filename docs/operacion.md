@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-Node.js 24 LTS, npm y Docker con contenedores Linux. Usar el mismo monorepo; no crear otro repositorio ni bases compartidas entre servicios. Prisma 6 se conserva para compatibilidad con Customers. Las dependencias transitivas de herramientas se fijan con overrides y se verifican con generación/migraciones/pruebas.
+Node.js 24 LTS, npm y Docker con contenedores Linux. Ejecuto una arquitectura de microservicios con código en el repositorio común. Auth y Gateway tienen procesos y contenedores separados; Auth conserva su propia base. Prisma 6 se conserva para compatibilidad con Customers. Las dependencias transitivas de herramientas se fijan con overrides y se verifican con generación/migraciones/pruebas.
 
 ## Preparación
 
@@ -53,3 +53,11 @@ GET /health confirma proceso HTTP, no dependencia de base. GET /ready de Auth co
 
 - https://www.prisma.io/docs/orm/v6/prisma-schema/overview/generators
 - https://expressjs.com/en/advanced/best-practice-security/
+
+## Operación independiente de los microservicios
+
+Uso `compose.auth.yml` para el subconjunto Auth/Gateway de mi entrega. La imagen de construcción es compartida, pero cada contenedor inicia un único proceso: Auth ejecuta `services/auth-service/dist/server.js` y Gateway ejecuta `gateway/dist/server.js`. El contenedor `migrate` es una tarea de migración de Auth y termina al completarla.
+
+Para reconstruir y reemplazar solo Gateway ejecuto `docker compose --env-file .env -f compose.auth.yml up -d --build --no-deps gateway`. Para Auth uso el mismo comando con `auth`, después de aplicar cualquier migración necesaria con `docker compose --env-file .env -f compose.auth.yml run --rm migrate`. No necesito reiniciar el otro servicio. El Dockerfile actual compila todos los workspaces; dejo explícito este acoplamiento de construcción, aunque los procesos y despliegues son separados.
+
+Documento los límites y la integración pendiente en [arquitectura de microservicios](arquitectura-microservicios.md).
