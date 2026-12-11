@@ -1,0 +1,299 @@
+openapi: 3.0.3
+info:
+  title: Mapromet — Customers Service API
+  version: 0.1.0
+  description: >-
+    Microservicio de Clientes del Portal de Clientes Mapromet (ADR-001 a ADR-005).
+    Implementa QRY-CLI-01 (GetCustomerProfile) y ACT-CLI-01 (UpdateCustomerProfile)
+    garantizando aislamiento por identidad autenticada (RF-02, JS-02, JS-03, RNF-07).
+servers:
+  - url: http://localhost:3002
+    description: Desarrollo local
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "JWT emitido por Auth Service con claims { sub: <usuario_id UUID>, role: 'cliente' }"
+  schemas:
+    CustomerAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        direccion:
+          type: string
+          example: Calle 15 # 32-45 Zona Industrial
+        ciudad:
+          type: string
+          example: Yumbo
+        departamento:
+          type: string
+          nullable: true
+          example: Valle del Cauca
+        pais:
+          type: string
+          example: Colombia
+        esPrincipal:
+          type: boolean
+          example: true
+      required:
+        - id
+        - direccion
+        - ciudad
+        - departamento
+        - pais
+        - esPrincipal
+    CustomerProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        usuarioId:
+          type: string
+          format: uuid
+        razonSocial:
+          type: string
+          example: Envases Industriales del Valle S.A.S.
+        nit:
+          type: string
+          example: 900123456-7
+        nombreContacto:
+          type: string
+          example: Laura Gómez
+        telefono:
+          type: string
+          nullable: true
+          example: "+57 310 555 0101"
+        correoContacto:
+          type: string
+          nullable: true
+          example: compras@envasesvalle.com
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+        direcciones:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerAddress"
+      required:
+        - id
+        - usuarioId
+        - razonSocial
+        - nit
+        - nombreContacto
+        - telefono
+        - correoContacto
+        - creadoEn
+        - actualizadoEn
+        - direcciones
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: UNAUTHORIZED
+            message:
+              type: string
+              example: Token de acceso ausente o mal formado
+          required:
+            - code
+            - message
+      required:
+        - error
+    UpdateCustomerProfileRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        nombreContacto:
+          type: string
+          minLength: 2
+          maxLength: 120
+          example: Laura Gómez
+        telefono:
+          type: string
+          nullable: true
+          minLength: 5
+          maxLength: 30
+          example: "+57 310 555 0199"
+        correoContacto:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 150
+          example: contacto@envasesvalle.com
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Liveness probe del microservicio
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: customers-service
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Readiness probe con caché TTL (por defecto 10 s) sobre PostgreSQL
+      description: >-
+        Verifica la conexión a PostgreSQL usando una caché corta configurable
+        (READINESS_CACHE_MS=10000 ms) para evitar sobrecargar la base de datos ante
+        ráfagas de healthchecks. Expone la cabecera X-Readiness-Cache (hit | miss).
+      responses:
+        "200":
+          description: Servicio listo con conexión a BD
+          headers:
+            X-Readiness-Cache:
+              schema:
+                type: string
+                enum:
+                  - hit
+                  - miss
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: customers-service
+        "503":
+          description: Base de datos no disponible
+          headers:
+            X-Readiness-Cache:
+              schema:
+                type: string
+                enum:
+                  - hit
+                  - miss
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /openapi.json:
+    get:
+      tags:
+        - Contract
+      summary: Contrato OpenAPI 3.0.3 en formato JSON
+      responses:
+        "200":
+          description: Documento OpenAPI JSON
+  /openapi.yaml:
+    get:
+      tags:
+        - Contract
+      summary: Contrato OpenAPI 3.0.3 en formato YAML (fuente única de verdad)
+      responses:
+        "200":
+          description: Documento OpenAPI YAML
+  /customers/me:
+    get:
+      tags:
+        - Customers
+      summary: Consultar el perfil propio del cliente autenticado (QRY-CLI-01)
+      description: >-
+        Devuelve únicamente el perfil del cliente vinculado al usuario autenticado
+        en el JWT. Nunca expone hashes ni tokens (RF-02, JS-02, RNF-07).
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Perfil del cliente autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CustomerProfile"
+        "401":
+          description: Token ausente, inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol sin permiso para consultar perfil de cliente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No existe un perfil de cliente asociado a la identidad autenticada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - Customers
+      summary: Actualizar campos de contacto permitidos del perfil propio (ACT-CLI-01)
+      description: >-
+        Permite al cliente autenticado actualizar únicamente nombreContacto,
+        telefono y correoContacto de su propio perfil (JS-03, T3T1-146, RNF-07).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerProfileRequest"
+      responses:
+        "200":
+          description: Perfil actualizado del cliente autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CustomerProfile"
+        "400":
+          description: Datos inválidos o intento de modificar campos restringidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Token ausente, inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol sin permiso para actualizar perfil de cliente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No existe un perfil de cliente asociado a la identidad autenticada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

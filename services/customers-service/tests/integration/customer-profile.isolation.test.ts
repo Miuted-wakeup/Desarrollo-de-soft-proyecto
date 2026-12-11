@@ -55,8 +55,15 @@ class InMemoryCustomerRepository implements CustomerRepository {
   }
 }
 
-function signToken(payload: Record<string, unknown>, secret = TEST_JWT_SECRET, expiresIn = "1h"): string {
-  return jwt.sign(payload, secret, { algorithm: "HS256", expiresIn: expiresIn as jwt.SignOptions["expiresIn"] });
+function signToken(
+  payload: Record<string, unknown>,
+  secret = TEST_JWT_SECRET,
+  expiresIn = "1h"
+): string {
+  return jwt.sign(payload, secret, {
+    algorithm: "HS256",
+    expiresIn: expiresIn as jwt.SignOptions["expiresIn"],
+  });
 }
 
 describe("GET /customers/me — Security & Isolation (T3T1-61, RF-02, JS-02, RNF-07)", () => {
@@ -82,7 +89,10 @@ describe("GET /customers/me — Security & Isolation (T3T1-61, RF-02, JS-02, RNF
   });
 
   it("returns 401 when JWT is signed with wrong secret", async () => {
-    const badToken = signToken({ sub: USER_A, role: "cliente" }, "wrong-secret-key-min-32-chars-1234");
+    const badToken = signToken(
+      { sub: USER_A, role: "cliente" },
+      "wrong-secret-key-min-32-chars-1234"
+    );
     const res = await request(jwtApp)
       .get("/customers/me")
       .set("Authorization", `Bearer ${badToken}`);
@@ -111,9 +121,7 @@ describe("GET /customers/me — Security & Isolation (T3T1-61, RF-02, JS-02, RNF
 
   it("returns ONLY Client A's profile and exposes no hashes or tokens", async () => {
     const tokenA = signToken({ sub: USER_A, role: "cliente" });
-    const res = await request(jwtApp)
-      .get("/customers/me")
-      .set("Authorization", `Bearer ${tokenA}`);
+    const res = await request(jwtApp).get("/customers/me").set("Authorization", `Bearer ${tokenA}`);
 
     expect(res.status).toBe(200);
     expect(res.body.data.usuarioId).toBe(USER_A);
@@ -129,9 +137,7 @@ describe("GET /customers/me — Security & Isolation (T3T1-61, RF-02, JS-02, RNF
 
   it("returns ONLY Client B's profile when authenticated as Client B", async () => {
     const tokenB = signToken({ sub: USER_B, role: "cliente" });
-    const res = await request(jwtApp)
-      .get("/customers/me")
-      .set("Authorization", `Bearer ${tokenB}`);
+    const res = await request(jwtApp).get("/customers/me").set("Authorization", `Bearer ${tokenB}`);
 
     expect(res.status).toBe(200);
     expect(res.body.data.usuarioId).toBe(USER_B);

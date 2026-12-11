@@ -26,3 +26,9 @@ export interface Customer {
   readonly actualizadoEn: Date;
   readonly direcciones: readonly CustomerAddress[];
 }
+
+export interface UpdateCustomerProfileInput {
+  readonly nombreContacto?: string;
+  readonly telefono?: string | null;
+  readonly correoContacto?: string | null;
+}

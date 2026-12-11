@@ -1,0 +1,75 @@
+services:
+  customers-db:
+    image: postgres:16-alpine
+    container_name: mapromet-customers-db-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CUSTOMERS_DB_USER:-customers_user}
+      POSTGRES_PASSWORD: ${CUSTOMERS_DB_PASSWORD:-customers_pass}
+      POSTGRES_DB: ${CUSTOMERS_DB_NAME:-mapromet_customers}
+    ports:
+      - "5433:5432"
+    volumes:
+      - customers_service_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CUSTOMERS_DB_USER:-customers_user} -d ${CUSTOMERS_DB_NAME:-mapromet_customers}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  customers-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mapromet-customers-service-local
+    restart: unless-stopped
+    depends_on:
+      customers-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DATABASE_URL: postgresql://${CUSTOMERS_DB_USER:-customers_user}:${CUSTOMERS_DB_PASSWORD:-customers_pass}@customers-db:5432/${CUSTOMERS_DB_NAME:-mapromet_customers}?schema=clientes
+      AUTH_MODE: ${AUTH_MODE:-jwt}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+      GATEWAY_INTERNAL_SECRET: ${GATEWAY_INTERNAL_SECRET:-}
+      READINESS_CACHE_MS: ${READINESS_CACHE_MS:-10000}
+    ports:
+      - "3002:3002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3002/ready').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  customers-service-dev:
+    image: node:22-alpine
+    container_name: mapromet-customers-service-dev
+    profiles: ["dev"]
+    working_dir: /app
+    depends_on:
+      customers-db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - customers_dev_node_modules:/app/node_modules
+    environment:
+      NODE_ENV: development
+      PORT: 3002
+      DATABASE_URL: postgresql://${CUSTOMERS_DB_USER:-customers_user}:${CUSTOMERS_DB_PASSWORD:-customers_pass}@customers-db:5432/${CUSTOMERS_DB_NAME:-mapromet_customers}?schema=clientes
+      AUTH_MODE: ${AUTH_MODE:-jwt}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+      GATEWAY_INTERNAL_SECRET: ${GATEWAY_INTERNAL_SECRET:-}
+      READINESS_CACHE_MS: ${READINESS_CACHE_MS:-10000}
+    ports:
+      - "3002:3002"
+    command: ["sh", "-c", "npm ci && npx prisma generate && npx prisma migrate deploy && npm run dev"]
+
+volumes:
+  customers_service_pgdata:
+  customers_dev_node_modules:

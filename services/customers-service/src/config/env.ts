@@ -7,7 +7,10 @@ const envSchema = z
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
     AUTH_MODE: z.enum(["jwt", "gateway-headers"]).default("jwt"),
     JWT_SECRET: z.string().optional(),
+    JWT_ISSUER: z.string().trim().min(1).optional(),
+    JWT_AUDIENCE: z.string().trim().min(1).optional(),
     GATEWAY_INTERNAL_SECRET: z.string().optional(),
+    READINESS_CACHE_MS: z.coerce.number().int().min(0).default(10000),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_MODE === "jwt" && (!data.JWT_SECRET || data.JWT_SECRET.length < 16)) {
@@ -24,7 +27,8 @@ const envSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["GATEWAY_INTERNAL_SECRET"],
-        message: "GATEWAY_INTERNAL_SECRET (min 16 chars) is required when AUTH_MODE=gateway-headers",
+        message:
+          "GATEWAY_INTERNAL_SECRET (min 16 chars) is required when AUTH_MODE=gateway-headers",
       });
     }
   });

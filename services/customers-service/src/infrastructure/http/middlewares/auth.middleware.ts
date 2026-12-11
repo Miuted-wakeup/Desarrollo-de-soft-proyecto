@@ -7,6 +7,7 @@ import type { AuthenticatedIdentity, UserRole } from "../../../domain/entities/c
 import { ForbiddenError, UnauthorizedError } from "../../../domain/errors/domain-errors";
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       auth?: AuthenticatedIdentity;
@@ -63,14 +64,18 @@ function extractBearerToken(authorizationHeader: string | undefined): string | n
   return token;
 }
 
+export type AuthMiddlewareConfig = Pick<
+  AppConfig,
+  "AUTH_MODE" | "JWT_SECRET" | "GATEWAY_INTERNAL_SECRET"
+> &
+  Partial<Pick<AppConfig, "JWT_ISSUER" | "JWT_AUDIENCE">>;
+
 /**
- * T3T1-100 / ADR-004:
+ * T3T1-100 / ADR-004 / ADR-005:
  * Extracts and verifies the authenticated identity from JWT (default)
  * or trusted API Gateway headers protected by a shared internal secret.
  */
-export function createAuthMiddleware(
-  config: Pick<AppConfig, "AUTH_MODE" | "JWT_SECRET" | "GATEWAY_INTERNAL_SECRET">
-) {
+export function createAuthMiddleware(config: AuthMiddlewareConfig) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     try {
       if (config.AUTH_MODE === "gateway-headers") {
@@ -102,9 +107,13 @@ export function createAuthMiddleware(
         throw new UnauthorizedError("Token de acceso ausente o mal formado");
       }
 
-      const decoded = jwt.verify(token, config.JWT_SECRET, {
+      const verifyOptions: jwt.VerifyOptions = {
         algorithms: ["HS256"],
-      });
+        ...(config.JWT_ISSUER ? { issuer: config.JWT_ISSUER } : {}),
+        ...(config.JWT_AUDIENCE ? { audience: config.JWT_AUDIENCE } : {}),
+      };
+
+      const decoded = jwt.verify(token, config.JWT_SECRET, verifyOptions);
 
       const parsedClaims = jwtClaimsSchema.safeParse(decoded);
       if (!parsedClaims.success) {

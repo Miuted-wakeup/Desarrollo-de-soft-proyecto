@@ -27,3 +27,15 @@ export class CustomerProfileNotFoundError extends AppError {
     super("Perfil de cliente no encontrado", 404, "CUSTOMER_PROFILE_NOT_FOUND");
   }
 }
+
+export class ValidationError extends AppError {
+  constructor(message = "Datos de entrada inválidos") {
+    super(message, 400, "VALIDATION_ERROR");
+  }
+}
+
+export class InvalidBodyError extends AppError {
+  constructor(message = "Cuerpo JSON inválido", statusCode = 400) {
+    super(message, statusCode, "INVALID_BODY");
+  }
+}

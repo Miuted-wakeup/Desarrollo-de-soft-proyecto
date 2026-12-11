@@ -1,6 +1,13 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 
+if (process.env.NODE_ENV === "production" && process.env.ALLOW_PRODUCTION_SEED !== "true") {
+  console.error(
+    "[seed] Refusing to execute sample seed when NODE_ENV=production. Set ALLOW_PRODUCTION_SEED=true only for intentional bootstrapping."
+  );
+  process.exit(1);
+}
+
 const prisma = new PrismaClient();
 
 export const SEED_USERS = {

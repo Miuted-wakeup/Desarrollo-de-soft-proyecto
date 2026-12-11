@@ -8,7 +8,15 @@ async function bootstrap(): Promise<void> {
   const config = loadConfig();
   const prisma = createPrismaClient(config.DATABASE_URL);
   const customerRepository = new PrismaCustomerRepository(prisma);
-  const app = createApp({ customerRepository, config });
+  const app = createApp({
+    customerRepository,
+    config,
+    readinessCacheTtlMs: config.READINESS_CACHE_MS,
+    checkReadiness: async () => {
+      await prisma.$queryRaw`SELECT 1`;
+      return true;
+    },
+  });
 
   const server = app.listen(config.PORT, () => {
     console.log(`[customers-service] Listening on http://localhost:${config.PORT}`);
