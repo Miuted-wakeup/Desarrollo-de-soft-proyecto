@@ -1,0 +1,364 @@
+openapi: 3.0.3
+info:
+  title: Mapromet — Catalog Service API
+  version: 0.1.0
+  description: >-
+    Microservicio de Catálogo del Portal de Clientes Mapromet (ADR-001 a ADR-005).
+    Implementa QRY-CAT-01 (GetProductCatalog) devolviendo únicamente productos
+    publicados con filtros y paginación (RF-03, JS-04, T3T1-64).
+servers:
+  - url: http://localhost:3003
+    description: Desarrollo local
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "JWT emitido por Auth Service con claims { sub: <usuario_id UUID>, role: 'cliente' }"
+  schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          example: Envases
+        descripcion:
+          type: string
+          nullable: true
+      required:
+        - id
+        - nombre
+        - descripcion
+    ProductCatalogItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          example: MAP-ENV-500
+        nombre:
+          type: string
+          example: Botella PET Cristal 500 ml
+        descripcion:
+          type: string
+          nullable: true
+        material:
+          type: string
+          nullable: true
+          example: PET
+        presentacion:
+          type: string
+          nullable: true
+          example: Caja x 100 unidades
+        precioReferencia:
+          type: number
+          nullable: true
+          example: 85000
+        imagenUrl:
+          type: string
+          nullable: true
+        activo:
+          type: boolean
+          example: true
+        categoria:
+          $ref: "#/components/schemas/Category"
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sku
+        - nombre
+        - descripcion
+        - material
+        - presentacion
+        - precioReferencia
+        - imagenUrl
+        - activo
+        - categoria
+        - creadoEn
+        - actualizadoEn
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 8
+        totalPages:
+          type: integer
+          example: 1
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Parámetros de consulta inválidos
+          required:
+            - code
+            - message
+      required:
+        - error
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Liveness probe del microservicio
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: catalog-service
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Readiness probe con caché TTL (por defecto 10 s) sobre PostgreSQL
+      description: >-
+        Verifica la conexión a PostgreSQL usando una caché corta configurable
+        (READINESS_CACHE_MS=10000 ms) para evitar sobrecargar la base de datos ante
+        ráfagas de healthchecks. Expone la cabecera X-Readiness-Cache (hit | miss).
+      responses:
+        "200":
+          description: Servicio listo con conexión a BD
+          headers:
+            X-Readiness-Cache:
+              schema:
+                type: string
+                enum:
+                  - hit
+                  - miss
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: catalog-service
+        "503":
+          description: Base de datos no disponible
+          headers:
+            X-Readiness-Cache:
+              schema:
+                type: string
+                enum:
+                  - hit
+                  - miss
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /openapi.json:
+    get:
+      tags:
+        - Contract
+      summary: Contrato OpenAPI 3.0.3 en formato JSON
+      responses:
+        "200":
+          description: Documento OpenAPI JSON
+  /openapi.yaml:
+    get:
+      tags:
+        - Contract
+      summary: Contrato OpenAPI 3.0.3 en formato YAML (fuente única de verdad)
+      responses:
+        "200":
+          description: Documento OpenAPI YAML
+  /catalog/products:
+    get:
+      tags:
+        - Catalog
+      summary: Consultar el catálogo de productos publicados (QRY-CAT-01)
+      description: >-
+        Devuelve productos activos desde PostgreSQL con filtros, ordenamiento y
+        paginación. Maneja listas vacías y rechaza parámetros inválidos con 400
+        VALIDATION_ERROR.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: categoriaId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: categoria
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: material
+          in: query
+          schema:
+            type: string
+            maxLength: 60
+        - name: precioMin
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: precioMax
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum:
+              - nombre
+              - precioReferencia
+              - creadoEn
+            default: nombre
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Lista paginada de productos publicados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProductCatalogItem"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+        "400":
+          description: Parámetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Token ausente, inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol sin permiso para consultar el catálogo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /catalog/products/{id}:
+    get:
+      tags:
+        - Catalog
+      summary: Consultar un producto publicado por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Detalle del producto publicado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProductCatalogItem"
+        "400":
+          description: ID inválido
+        "401":
+          description: No autenticado
+        "403":
+          description: Rol no autorizado
+        "404":
+          description: Producto no encontrado o inactivo
+  /catalog/categories:
+    get:
+      tags:
+        - Catalog
+      summary: Listar categorías del catálogo
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de categorías
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+        "401":
+          description: No autenticado
+        "403":
+          description: Rol no autorizado
