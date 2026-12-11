@@ -1,0 +1,180 @@
+name: CI — Microservices (Customers & Catalog)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - gustavo
+    paths:
+      - "services/customers-service/**"
+      - "services/catalog-service/**"
+      - ".github/workflows/ci-services.yml"
+  pull_request:
+    paths:
+      - "services/customers-service/**"
+      - "services/catalog-service/**"
+      - ".github/workflows/ci-services.yml"
+
+jobs:
+  validate-and-test:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: customers-service
+            port: 3002
+            schema: clientes
+            db_name: mapromet_customers
+            smoke_path: /customers/me
+          - service: catalog-service
+            port: 3003
+            schema: catalogo
+            db_name: mapromet_catalog
+            smoke_path: /catalog/products
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: ${{ matrix.db_name }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ci_user -d ${{ matrix.db_name }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/${{ matrix.db_name }}?schema=${{ matrix.schema }}
+      AUTH_MODE: jwt
+      JWT_SECRET: ci-test-jwt-secret-min-32-chars-mapromet
+      JWT_ISSUER: mapromet-auth
+      JWT_AUDIENCE: mapromet-portal
+      READINESS_CACHE_MS: "10000"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: services/${{ matrix.service }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: services/${{ matrix.service }}
+        run: npm ci
+
+      - name: Validate and generate Prisma client
+        working-directory: services/${{ matrix.service }}
+        run: |
+          npx prisma validate
+          npm run prisma:generate
+
+      - name: Lint, format check and typecheck
+        working-directory: services/${{ matrix.service }}
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+
+      - name: Build TypeScript output
+        working-directory: services/${{ matrix.service }}
+        run: npm run build
+
+      - name: Run unit & integration tests
+        working-directory: services/${{ matrix.service }}
+        run: npm test
+
+      - name: Verify production seed guard blocks accidental seeding
+        working-directory: services/${{ matrix.service }}
+        run: |
+          set +e
+          NODE_ENV=production npm run prisma:seed
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 0 ]; then
+            echo "ERROR: seed.ts must refuse to run when NODE_ENV=production"
+            exit 1
+          fi
+
+      - name: Apply Prisma migrations & verify idempotent seed on PostgreSQL
+        working-directory: services/${{ matrix.service }}
+        run: |
+          npx prisma migrate deploy
+          NODE_ENV=development npm run prisma:seed
+          NODE_ENV=development npm run prisma:seed
+
+      - name: Smoke test compiled service against live PostgreSQL
+        working-directory: services/${{ matrix.service }}
+        run: |
+          PORT=${{ matrix.port }} node dist/server.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+
+          node -e '
+            const jwt = require("jsonwebtoken");
+            const baseUrl = "http://127.0.0.1:${{ matrix.port }}";
+            const token = jwt.sign(
+              { sub: "11111111-1111-4111-8111-111111111111", role: "cliente" },
+              process.env.JWT_SECRET,
+              { algorithm: "HS256", issuer: process.env.JWT_ISSUER, audience: process.env.JWT_AUDIENCE, expiresIn: "15m" }
+            );
+
+            async function waitForServer() {
+              for (let i = 0; i < 30; i++) {
+                try {
+                  const res = await fetch(`${baseUrl}/health`);
+                  if (res.ok) return;
+                } catch {}
+                await new Promise((r) => setTimeout(r, 500));
+              }
+              throw new Error("Server did not start in time");
+            }
+
+            (async () => {
+              await waitForServer();
+
+              const health = await fetch(`${baseUrl}/health`);
+              if (health.status !== 200) throw new Error(`/health returned ${health.status}`);
+
+              const ready1 = await fetch(`${baseUrl}/ready`);
+              if (ready1.status !== 200) throw new Error(`/ready #1 returned ${ready1.status}`);
+              if (ready1.headers.get("x-readiness-cache") !== "miss") {
+                throw new Error(`Expected X-Readiness-Cache=miss on #1, got ${ready1.headers.get("x-readiness-cache")}`);
+              }
+
+              const ready2 = await fetch(`${baseUrl}/ready`);
+              if (ready2.status !== 200) throw new Error(`/ready #2 returned ${ready2.status}`);
+              if (ready2.headers.get("x-readiness-cache") !== "hit") {
+                throw new Error(`Expected X-Readiness-Cache=hit on #2, got ${ready2.headers.get("x-readiness-cache")}`);
+              }
+
+              const oasJson = await fetch(`${baseUrl}/openapi.json`);
+              if (oasJson.status !== 200) throw new Error(`/openapi.json returned ${oasJson.status}`);
+
+              const oasYaml = await fetch(`${baseUrl}/openapi.yaml`);
+              if (oasYaml.status !== 200) throw new Error(`/openapi.yaml returned ${oasYaml.status}`);
+
+              const apiRes = await fetch(`${baseUrl}${{ matrix.smoke_path }}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (apiRes.status !== 200) throw new Error(`${{ matrix.smoke_path }} returned ${apiRes.status}`);
+
+              console.log("LIVE_PG_SMOKE_OK", "${{ matrix.service }}");
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
+
+      - name: Verify multi-stage Docker build
+        run: docker build -t mapromet-${{ matrix.service }}:ci services/${{ matrix.service }}
