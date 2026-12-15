@@ -1,0 +1,73 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["pedidos"]
+}
+
+enum EstadoPedido {
+  recibido
+  en_produccion
+  despachado
+  entregado
+  cancelado
+
+  @@schema("pedidos")
+}
+
+model Pedido {
+  id                   String       @id @default(uuid()) @db.Uuid
+  numeroPedido         String       @unique @map("numero_pedido") @db.VarChar(20)
+  // Referencia LOGICA al cliente (otro microservicio). Sin FK fisica.
+  clienteId            String       @map("cliente_id") @db.Uuid
+  estado               EstadoPedido @default(recibido)
+  fechaPedido          DateTime     @default(now()) @map("fecha_pedido") @db.Timestamptz(6)
+  fechaEntregaEstimada DateTime?    @map("fecha_entrega_estimada") @db.Date
+  direccionEntrega     String?      @map("direccion_entrega") @db.VarChar(250)
+  total                Decimal      @default(0) @db.Decimal(14, 2)
+  observaciones        String?
+  actualizadoEn        DateTime     @updatedAt @map("actualizado_en") @db.Timestamptz(6)
+
+  detalles  DetallePedido[]
+  historial HistorialEstadoPedido[]
+
+  @@index([clienteId, fechaPedido(sort: Desc)])
+  @@map("pedidos")
+  @@schema("pedidos")
+}
+
+model DetallePedido {
+  id             String  @id @default(uuid()) @db.Uuid
+  pedidoId       String  @map("pedido_id") @db.Uuid
+  // Referencia LOGICA al catalogo (otro microservicio). Sin FK fisica.
+  productoId     String  @map("producto_id") @db.Uuid
+  nombreProducto String  @map("nombre_producto") @db.VarChar(150)
+  cantidad       Int
+  precioUnitario Decimal @map("precio_unitario") @db.Decimal(14, 2)
+  subtotal       Decimal @db.Decimal(14, 2)
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
+  @@map("detalle_pedido")
+  @@schema("pedidos")
+}
+
+model HistorialEstadoPedido {
+  id         String       @id @default(uuid()) @db.Uuid
+  pedidoId   String       @map("pedido_id") @db.Uuid
+  estado     EstadoPedido
+  comentario String?
+  cambiadoPor String?     @map("cambiado_por") @db.Uuid
+  cambiadoEn DateTime     @default(now()) @map("cambiado_en") @db.Timestamptz(6)
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId, cambiadoEn])
+  @@map("historial_estado_pedido")
+  @@schema("pedidos")
+}

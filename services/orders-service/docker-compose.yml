@@ -1,0 +1,31 @@
+services:
+  orders-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mapromet_orders
+    ports:
+      - "5435:5432"
+    volumes:
+      - orders_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mapromet_orders"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orders-service:
+    build: .
+    depends_on:
+      orders-db:
+        condition: service_healthy
+    environment:
+      PORT: 3005
+      DATABASE_URL: postgresql://postgres:postgres@orders-db:5432/mapromet_orders?schema=pedidos
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-de-al-menos-32-caracteres}
+    ports:
+      - "3005:3005"
+
+volumes:
+  orders_pgdata:
