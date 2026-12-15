@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["catalogo"]
+}
+
+/// Categorías del catálogo de productos plásticos (ej.: envases, tapas, bolsas, tuberías)
+model Categoria {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre      String     @unique @db.VarChar(100)
+  descripcion String?    @db.Text
+  productos   Producto[]
+
+  @@map("categorias")
+  @@schema("catalogo")
+}
+
+/// Productos plásticos publicados en el catálogo comercial (sin FKs inter-servicio por ADR-001/ADR-003)
+model Producto {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoriaId      String    @map("categoria_id") @db.Uuid
+  sku              String    @unique @db.VarChar(40)
+  nombre           String    @db.VarChar(150)
+  descripcion      String?   @db.Text
+  material         String?   @db.VarChar(60)
+  presentacion     String?   @db.VarChar(80)
+  precioReferencia Decimal?  @map("precio_referencia") @db.Decimal(12, 2)
+  imagenUrl        String?   @map("imagen_url") @db.VarChar(255)
+  activo           Boolean   @default(true)
+  creadoEn         DateTime  @default(now()) @map("creado_en") @db.Timestamptz(6)
+  actualizadoEn    DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(6)
+  categoria        Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+
+  @@index([categoriaId], map: "idx_productos_categoria_id")
+  @@index([nombre], map: "idx_productos_nombre")
+  @@index([activo, nombre], map: "idx_productos_activo_nombre")
+  @@index([material], map: "idx_productos_material")
+  @@map("productos")
+  @@schema("catalogo")
+}
