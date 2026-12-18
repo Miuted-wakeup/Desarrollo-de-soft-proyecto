@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["solicitudes"]
+}
+
+enum TipoSolicitud {
+  cotizacion
+  reclamo
+  soporte
+  otro
+
+  @@map("tipo_solicitud")
+  @@schema("solicitudes")
+}
+
+enum EstadoSolicitud {
+  recibida
+  en_revision
+  resuelta
+  cerrada
+
+  @@map("estado_solicitud")
+  @@schema("solicitudes")
+}
+
+model Solicitud {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String          @map("usuario_id") @db.Uuid
+  pedidoId      String?         @map("pedido_id") @db.Uuid
+  tipo          TipoSolicitud
+  asunto        String          @db.VarChar(150)
+  descripcion   String
+  estado        EstadoSolicitud @default(recibida)
+  creadaEn      DateTime        @default(now()) @map("creada_en") @db.Timestamp(6)
+  actualizadaEn DateTime        @default(now()) @updatedAt @map("actualizada_en") @db.Timestamp(6)
+  respuestas    Respuesta[]
+
+  @@index([usuarioId, creadaEn])
+  @@map("solicitudes")
+  @@schema("solicitudes")
+}
+
+model Respuesta {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  solicitudId String    @map("solicitud_id") @db.Uuid
+  autorId     String    @map("autor_id") @db.Uuid
+  mensaje     String
+  creadaEn    DateTime  @default(now()) @map("creada_en") @db.Timestamp(6)
+  solicitud   Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  @@index([solicitudId])
+  @@map("respuestas_solicitud")
+  @@schema("solicitudes")
+}

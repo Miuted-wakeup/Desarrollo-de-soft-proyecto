@@ -1,300 +1,446 @@
+# Portal de Clientes – Mapromet
 
-# Portal de Clientes — Empresa de Plásticos
+**Portal de gestión y consulta para clientes de una empresa fabricante y comercializadora de productos plásticos.**
 
 ## 1. Descripción del proyecto
 
-El Portal de Clientes es una aplicación web orientada a facilitar la interacción entre una empresa dedicada a la fabricación y/o comercialización de productos plásticos y sus clientes.
+El Portal de Clientes de Mapromet es una solución de software orientada a centralizar y mejorar la interacción entre la empresa y sus clientes.
 
-El sistema busca centralizar la información y ofrecer un espacio donde los clientes puedan consultar información relacionada con sus productos, pedidos y solicitudes, de acuerdo con las funcionalidades que se definan durante el desarrollo del proyecto.
+El proyecto busca ofrecer un sistema desde el cual los clientes puedan autenticarse, consultar y actualizar su información personal, explorar el catálogo de productos, consultar sus pedidos y registrar solicitudes de servicio.
 
-La solución pretende mejorar el acceso a la información, reducir la dependencia de procesos manuales y facilitar la comunicación entre los clientes y la empresa.
+La solución se desarrolla bajo una **arquitectura orientada a microservicios**, con servicios independientes por contexto funcional, bases de datos separadas, autenticación mediante JWT y un API Gateway para centralizar determinadas operaciones.
 
-LINK DRIVE DOCUMENTACIÓN: https://drive.google.com/drive/folders/1ANIAfNvZDdWzqs6HAvdLBsMkUwnw-TsA?usp=sharing
+El repositorio contiene actualmente la implementación backend de los microservicios y su infraestructura Docker. La interfaz frontend todavía no se encuentra implementada en esta versión.
 
-> **Estado del proyecto:** Fase inicial de análisis, definición de requerimientos y diseño de arquitectura.
+### Objetivo general
 
-## 2. Objetivos
+Desarrollar una solución digital que centralice las operaciones de consulta y gestión de los clientes de Mapromet, aplicando principios de arquitectura de software, separación de responsabilidades y comunicación entre microservicios.
 
-### 2.1. Objetivo general
+### Funcionalidades implementadas
 
-Diseñar y desarrollar un portal web que permita a los clientes de una empresa de plásticos consultar información y gestionar sus procesos comerciales de manera organizada, segura y eficiente.
+- Autenticación de usuarios mediante correo electrónico y contraseña.
+- Emisión y renovación de tokens de acceso.
+- Consulta y actualización del perfil del cliente.
+- Consulta del catálogo de productos y categorías.
+- Consulta del historial de pedidos del cliente autenticado.
+- Consulta del estado e historial de un pedido propio.
+- Registro y consulta de solicitudes de clientes.
+- Control de acceso mediante roles y validación de identidad.
+- Verificación de disponibilidad de servicios y bases de datos.
 
-### 2.2. Objetivos específicos
+## 2. Integrantes del equipo
 
-- Identificar las necesidades de los clientes y de los usuarios internos de la empresa.
-- Definir los requerimientos funcionales, no funcionales y técnicos del sistema.
-- Diseñar una arquitectura que facilite el mantenimiento y la evolución de la aplicación.
-- Documentar las decisiones de arquitectura mediante ADRs.
-- Modelar los principales flujos del sistema utilizando diagramas de secuencia en PlantUML.
-- Definir y documentar las Queries y Actions necesarias para la comunicación entre los componentes del sistema.
-- Construir progresivamente una solución que cumpla con los requerimientos acordados.
+| Integrante | Usuario de GitHub |
+|---|---|
+| Shannel Bejarano | [Nel10](https://github.com/Nel10) |
+| Juan Esteban Campiño | [Esteban4-CRo](https://github.com/Esteban4-CRo) |
+| Gustavo Salazar Urrutia | [Miuted-wakeup](https://github.com/Miuted-wakeup) |
+| Simon Sepulveda Velasco | [Sepul11](https://github.com/Sepul11) |
+| Jhon Deibyd Tabares Huertas | [JhonDeibydTabares](https://github.com/JhonDeibydTabares) |
 
-## 3. Alcance inicial
+## 3. Alcance de la solución
 
-El alcance definitivo se establecerá después del análisis de necesidades y la validación de los requerimientos.
+La implementación backend está organizada en cinco microservicios:
 
-Como propuesta inicial, se evaluarán las siguientes funcionalidades:
+| Microservicio | Responsabilidad |
+|---|---|
+| Auth Service | Autenticación, emisión, renovación y cierre de sesiones. |
+| Customers Service | Consulta y actualización del perfil del cliente. |
+| Catalog Service | Consulta de productos y categorías. |
+| Orders Service | Consulta de pedidos e historial de estados. |
+| Requests Service | Registro y consulta de solicitudes de servicio. |
 
-- Autenticación e inicio de sesión de clientes.
-- Consulta y actualización de información del perfil, según los permisos definidos.
-- Consulta del catálogo de productos plásticos.
-- Consulta del historial y estado de los pedidos.
-- Consulta de información comercial, como cotizaciones o facturas, si la empresa lo requiere.
-- Gestión de solicitudes o consultas de los clientes.
-- Administración de la información por parte de los usuarios internos autorizados.
+El API Gateway centraliza las operaciones de autenticación, consulta del perfil y consulta del catálogo. Orders y Requests se encuentran desplegados como servicios independientes con acceso mediante sus propios puertos.
 
-Estas funcionalidades son propuestas preliminares y deberán confirmarse con el equipo y con las necesidades del proyecto.
+**Consideraciones de alcance:**
 
-## 4. Requerimientos del sistema
+- El frontend no está implementado en esta versión.
+- Las operaciones administrativas no están expuestas como funcionalidades completas.
+- No todas las operaciones de los microservicios están integradas en el Gateway.
+- Los servicios de pedidos y solicitudes tienen endpoints propios.
+- Las bases de datos están separadas por contexto funcional.
 
-Los requerimientos se organizarán en tres categorías: funcionales, no funcionales y técnicos. También podrán agruparse en épicas para facilitar su planificación.
+## 4. Documentación del proyecto
 
-### 4.1. Requerimientos funcionales
+Los documentos académicos y técnicos se encuentran organizados dentro del directorio `docs/`, junto con la carpeta `JobStories/` y los archivos del modelo de datos.
 
-| ID | Requerimiento | Prioridad inicial |
+### 4.1. Documento maestro
+
+Documento central del proyecto que reúne su contexto, objetivos, alcance, participantes, requerimientos, arquitectura y demás elementos de planificación.
+
+- [Documento maestro – PDF](docs/master/Portal-de-Clientes-Mapromet.pdf)
+- [Documento maestro – DOCX](docs/master/Portal-de-Clientes-Mapromet.docx)
+
+### 4.2. Requerimientos y análisis
+
+Documento de análisis de los objetivos que buscan alcanzar los usuarios al interactuar con el sistema.
+
+- [JTBD – Portal de Clientes](docs/requirements/JTBD-Portal-de-Clientes-Mapromet.docx)
+
+### 4.3. Job Stories
+
+Historias orientadas a describir las necesidades de los usuarios, sus contextos y los resultados esperados.
+
+- [JS-01 – Inicio de sesión](JobStories/JS-01-inicio-sesion.md)
+- [JS-02 – Consultar perfil](JobStories/JS-02-consultar-perfil.md)
+- [JS-03 – Actualizar perfil](JobStories/JS-03-actualizar-perfil.md)
+- [JS-04 – Catálogo de productos](JobStories/JS-04-catalogo-productos.md)
+- [JS-05 – Historial de pedidos](JobStories/JS-05-historial-pedidos.md)
+- [JS-06 – Estado de pedidos](JobStories/JS-06-estado-pedidos.md)
+- [JS-07 – Registrar solicitudes](JobStories/JS-07-registrar-solicitudes.md)
+- [JS-08 – Consultar solicitudes](JobStories/JS-08-consultar-solicitudes.md)
+- [JS-09 – Administración](JobStories/JS-09-administracion.md)
+
+### 4.4. Decisiones arquitectónicas (ADR)
+
+Documento consolidado de decisiones relacionadas con la arquitectura de la solución y sus criterios técnicos.
+
+- [ADR – Arquitectura de Microservicios](docs/adr/ADR_Portal_Clientes_Plasticos_Microservicios.pdf)
+
+### 4.5. Diagramas de secuencia
+
+Representación de las interacciones entre actores, componentes y servicios para los principales flujos del sistema.
+
+- [Diagramas de secuencia – PDF](docs/diagrams/sequence/Diagramas_de_Secuencia_Portal_de_Clientes.pdf)
+
+### 4.6. Event Storming
+
+Documentación del análisis del dominio, identificación de eventos, comandos, consultas, actores, políticas y delimitación de contextos funcionales.
+
+- [Event Storming – PDF](docs/event-storming/Event_storming_del_Portal_de_Clientes.pdf)
+
+### 4.7. Queries & Actions
+
+Documento que reúne las consultas y acciones identificadas para los procesos del portal.
+
+- [Queries & Actions – DOCX](docs/queries-actions/Queries-and-Actions-Portal-de-Clientes-Mapromet.docx)
+
+### 4.8. Modelo entidad-relación
+
+Representación del modelo de datos del proyecto.
+
+- [Modelo entidad-relación – PDF](database/V1_MER.pdf)
+- [Modelo entidad-relación – SQL](database/V1_MER.sql)
+
+### 4.9. Análisis de arquitectura
+
+Informe de observaciones y puntos críticos identificados durante el análisis de la arquitectura.
+
+- [Informe de puntos críticos de arquitectura](docs/informe-puntos-criticos-arquitectura.md)
+
+### 4.10. Documentación de APIs
+
+Los microservicios que cuentan con especificaciones OpenAPI incluyen documentación de sus endpoints y contratos.
+
+| Servicio | Especificación | Documentación interactiva |
 |---|---|---|
-| RF-01 | El sistema permitirá a los clientes iniciar sesión de forma segura. | Alta |
-| RF-02 | El sistema permitirá consultar y visualizar la información del perfil del cliente. | Alta |
-| RF-03 | El sistema permitirá consultar el catálogo de productos disponibles. | Media |
-| RF-04 | El sistema permitirá consultar los pedidos asociados al cliente autenticado. | Alta |
-| RF-05 | El sistema permitirá consultar el estado de los pedidos. | Alta |
-| RF-06 | El sistema permitirá registrar y consultar solicitudes de los clientes. | Media |
-| RF-07 | El sistema permitirá a los usuarios autorizados administrar la información correspondiente a su rol. | Media |
+| Customers | [openapi.yaml](services/customers-service/docs/openapi.yaml) | `/docs` |
+| Catalog | [openapi.yaml](services/catalog-service/docs/openapi.yaml) | `/docs` |
+| Orders | [openapi.yaml](services/orders-service/docs/openapi.yaml) | `/docs` |
+| Requests | [openapi.yaml](services/requests-service/docs/openapi.yaml) | `/docs` |
 
-**Nota:** Los requerimientos anteriores son una propuesta inicial. Se deben validar, precisar y ajustar según las necesidades reales de la empresa.
+Auth Service no cuenta actualmente con un archivo OpenAPI dentro del repositorio.
 
-### 4.2. Requerimientos no funcionales
+## 5. Arquitectura y tecnologías
 
-| ID | Requerimiento | Descripción |
-|---|---|---|
-| RNF-01 | Seguridad | Proteger las credenciales y restringir el acceso según roles y permisos. |
-| RNF-02 | Rendimiento | Definir un tiempo máximo aceptable de respuesta para las operaciones principales. |
-| RNF-03 | Usabilidad | Ofrecer una interfaz clara, intuitiva y fácil de utilizar. |
-| RNF-04 | Disponibilidad | Establecer el nivel de disponibilidad esperado para el portal. |
-| RNF-05 | Mantenibilidad | Mantener el código y la documentación organizados y comprensibles. |
-| RNF-06 | Compatibilidad | Definir los navegadores y dispositivos que deberá soportar la aplicación. |
-| RNF-07 | Protección de datos | Evitar que un cliente acceda a información perteneciente a otros clientes. |
+### 5.1. Arquitectura
 
-Los valores medibles de rendimiento, disponibilidad y compatibilidad se establecerán durante el análisis técnico.
+El sistema utiliza una arquitectura basada en microservicios. Cada servicio mantiene responsabilidades delimitadas y su propia base de datos.
 
-### 4.3. Requerimientos técnicos
+Componentes principales:
 
-- Definir una arquitectura que separe las responsabilidades de presentación, lógica de negocio y acceso a datos.
-- Seleccionar las tecnologías para el frontend, backend y almacenamiento de datos.
-- Definir un mecanismo seguro de autenticación y autorización.
-- Establecer convenciones para el desarrollo, el control de versiones y la documentación.
-- Documentar las decisiones técnicas relevantes mediante ADRs.
-- Modelar los flujos principales con diagramas de secuencia en PlantUML.
-- Definir un formato estándar para las Queries y Actions.
-- Establecer una estrategia de pruebas y validación de requerimientos.
+- **API Gateway:** punto de entrada para las operaciones integradas.
+- **Auth Service:** gestiona la autenticación y los tokens.
+- **Customers Service:** administra los perfiles de clientes.
+- **Catalog Service:** proporciona información del catálogo.
+- **Orders Service:** consulta pedidos y sus estados.
+- **Requests Service:** administra solicitudes.
+- **PostgreSQL:** motor de bases de datos.
+- **Docker Compose:** orquestación del entorno de ejecución.
 
-## 5. Épicas iniciales
+### 5.2. Tecnologías utilizadas
 
-| ID | Épica | Descripción |
-|---|---|---|
-| EP-01 | Acceso y seguridad | Gestionar la autenticación, las sesiones y los permisos. |
-| EP-02 | Perfil del cliente | Consultar y administrar la información permitida del cliente. |
-| EP-03 | Catálogo de productos | Consultar los productos ofrecidos por la empresa. |
-| EP-04 | Gestión de pedidos | Consultar los pedidos y su estado. |
-| EP-05 | Solicitudes de clientes | Registrar y consultar solicitudes comerciales o de soporte. |
-| EP-06 | Administración | Gestionar la información del sistema mediante usuarios autorizados. |
+| Tecnología | Uso |
+|---|---|
+| Node.js | Entorno de ejecución backend. |
+| TypeScript | Lenguaje de programación. |
+| Express | Construcción de APIs HTTP. |
+| PostgreSQL 16 | Persistencia de datos. |
+| Prisma ORM | Acceso y gestión de modelos de datos. |
+| JWT | Autenticación y autorización. |
+| Zod | Validación de datos y configuración. |
+| Vitest | Pruebas automatizadas. |
+| Docker | Contenedorización de servicios. |
+| Docker Compose | Orquestación de contenedores. |
+| Swagger / OpenAPI | Documentación de APIs. |
+| npm Workspaces | Gestión del monorepositorio. |
 
-Las épicas se descompondrán posteriormente en historias de usuario y tareas técnicas.
+### 5.3. Puertos de los servicios
 
-## 6. Arquitectura inicial
+| Componente | Puerto |
+|---|---:|
+| API Gateway | 3000 |
+| Auth Service | 3001 |
+| Customers Service | 3002 |
+| Catalog Service | 3003 |
+| Requests Service | 3004 |
+| Orders Service | 3005 |
+| PostgreSQL | 5433 |
 
-La arquitectura se definirá progresivamente a partir de los requerimientos y las decisiones del equipo.
+### 5.4. Bases de datos
 
-Como punto de partida, se propone evaluar una arquitectura por capas con los siguientes componentes:
+Cada microservicio tiene una base de datos independiente:
 
-- **Frontend:** interfaz web con la que interactúan los clientes y usuarios internos.
-- **Backend o API:** recibe las solicitudes, valida los datos y aplica las reglas de negocio.
-- **Capa de aplicación:** coordina los casos de uso mediante las operaciones que se definan.
-- **Capa de dominio:** contiene las reglas y entidades principales del negocio.
-- **Capa de persistencia:** permite almacenar y consultar la información en la base de datos.
+| Microservicio | Base de datos |
+|---|---|
+| Auth | `auth_db` |
+| Customers | `clientes_db` |
+| Catalog | `catalogo_db` |
+| Orders | `pedidos_db` |
+| Requests | `solicitudes_db` |
 
-### 6.1. Diagrama conceptual
+## 6. Requisitos previos
 
-```text
-+---------------------------+
-|     Cliente / Usuario     |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|         Frontend          |
-|       Interfaz web        |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|       Backend / API       |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|  Lógica de aplicación     |
-|  y reglas del negocio     |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|   Capa de persistencia    |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|       Base de datos       |
-+---------------------------+
+Para instalar y ejecutar el proyecto se requiere:
+
+- Git.
+- Node.js 22 o compatible con el proyecto.
+- npm.
+- Docker.
+- Docker Compose.
+
+Se recomienda verificar las versiones instaladas:
+
+```bash
+node --version
+npm --version
+docker --version
+docker compose version
 ```
 
-Este diagrama representa una propuesta conceptual, no una arquitectura definitiva. Las tecnologías, los límites entre componentes y los mecanismos de comunicación están pendientes de decisión.
+## 7. Instalación y configuración
 
-## 7. ADRs (Architecture Decision Records)
+### 7.1. Clonar el repositorio
 
-Los ADRs documentarán las decisiones técnicas y arquitectónicas importantes del proyecto.
+```bash
+git clone https://github.com/Miuted-wakeup/Desarrollo-de-soft-proyecto.git
+cd Desarrollo-de-soft-proyecto
+```
 
-Cada ADR deberá incluir:
+Si se desea trabajar sobre la rama de integración:
 
-- Identificador y título.
-- Contexto y problema que se desea resolver.
-- Decisión tomada.
-- Alternativas consideradas.
-- Consecuencias positivas y negativas.
-- Estado de la decisión.
+```bash
+git checkout integracion-microservicios
+```
 
-Los ADRs se almacenarán en la carpeta `docs/adr/`.
+### 7.2. Configurar variables de entorno
 
-### 7.1. Decisiones por documentar
+Crear el archivo `.env` a partir de la plantilla:
 
-| ID | Decisión | Estado |
-|---|---|---|
-| ADR-001 | Selección de la arquitectura del sistema. | Pendiente |
-| ADR-002 | Selección de las tecnologías del frontend y backend. | Pendiente |
-| ADR-003 | Selección del motor de base de datos. | Pendiente |
-| ADR-004 | Estrategia de autenticación y autorización. | Pendiente |
+```bash
+cp .env.example .env
+```
 
-Estos documentos se crearán cuando el equipo haya analizado y acordado cada decisión.
+Editar `.env` y reemplazar los valores de ejemplo por credenciales y secretos propios del entorno.
 
-## 8. Diagramas de secuencia
+Las principales variables son:
 
-Los diagramas de secuencia se elaborarán con PlantUML y se almacenarán en `docs/diagrams/sequence/`.
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_DB`
+- `POSTGRES_PORT`
+- `JWT_SECRET`
+- `JWT_ISSUER`
+- `JWT_AUDIENCE`
+- `AUTH_DATABASE_URL`
+- `CUSTOMERS_DATABASE_URL`
+- `CATALOG_DATABASE_URL`
+- `ORDERS_DATABASE_URL`
+- `REQUESTS_DATABASE_URL`
 
-Los primeros flujos que se propone modelar son:
+El secreto JWT debe tener al menos 32 caracteres.
 
-- Inicio de sesión de un cliente.
-- Consulta del catálogo de productos.
-- Consulta de pedidos.
-- Consulta del estado de un pedido.
-- Registro de una solicitud del cliente.
+Las credenciales utilizadas en las cadenas de conexión deben coincidir con las configuradas para PostgreSQL.
 
-Cada diagrama mostrará los participantes, los mensajes intercambiados y el flujo principal del caso de uso, incluyendo las validaciones y los escenarios alternativos relevantes.
+**Importante:** el archivo `.env` contiene información sensible y no debe subirse al repositorio. Se debe utilizar `.env.example` como plantilla.
 
-Los diagramas se almacenarán en archivos con extensión `.puml`.
+### 7.3. Instalar dependencias
 
-## 9. Queries y Actions
+Desde la raíz del proyecto:
 
-Las Queries y Actions se documentarán utilizando el formato estándar que establezca el equipo o la asignatura.
+```bash
+npm ci
+```
 
-Como organización inicial, se propone separar:
+### 7.4. Construir los servicios
 
-- **Queries:** operaciones destinadas a consultar información sin modificar el estado del negocio.
-- **Actions:** operaciones que ejecutan una acción o modifican el estado del negocio.
+```bash
+npm run build
+```
 
-### 9.1. Queries propuestas
+Este comando ejecuta los procesos de construcción de los workspaces que tienen definido el script correspondiente.
 
-| Nombre | Propósito |
+## 8. Ejecución con Docker Compose
+
+La forma principal de ejecutar el entorno integrado es mediante Docker Compose.
+
+### 8.1. Validar la configuración
+
+```bash
+docker compose config --quiet
+```
+
+Si no se presentan errores, la configuración de Compose es válida.
+
+### 8.2. Construir las imágenes
+
+```bash
+docker compose build
+```
+
+### 8.3. Levantar los contenedores
+
+```bash
+docker compose up -d
+```
+
+Este proceso inicia PostgreSQL, los cinco microservicios y el API Gateway.
+
+### 8.4. Consultar el estado
+
+```bash
+docker compose ps
+```
+
+Para revisar los registros:
+
+```bash
+docker compose logs -f
+```
+
+Para consultar un servicio específico:
+
+```bash
+docker compose logs -f auth-service
+```
+
+### 8.5. Verificar disponibilidad
+
+Los endpoints de salud permiten comprobar la disponibilidad de los servicios:
+
+| Servicio | Endpoint |
 |---|---|
-| `GetCustomerProfile` | Consultar el perfil del cliente autenticado. |
-| `GetProductCatalog` | Consultar el catálogo de productos. |
-| `GetCustomerOrders` | Consultar los pedidos del cliente. |
-| `GetOrderStatus` | Consultar el estado de un pedido. |
+| Auth | `http://localhost:3001/ready` |
+| Customers | `http://localhost:3002/health` y `/ready` |
+| Catalog | `http://localhost:3003/health` y `/ready` |
+| Requests | `http://localhost:3004/health` y `/ready` |
+| Orders | `http://localhost:3005/health` y `/ready` |
+| Gateway | `http://localhost:3000/health` |
 
-### 9.2. Actions propuestas
+Los endpoints `/ready` verifican la disponibilidad de los recursos necesarios para operar, incluida la conexión a la base de datos cuando corresponde.
 
-| Nombre | Propósito |
-|---|---|
-| `LoginCustomer` | Iniciar el proceso de autenticación. |
-| `UpdateCustomerProfile` | Actualizar la información permitida del perfil. |
-| `CreateCustomerRequest` | Registrar una solicitud del cliente. |
+## 9. Documentación interactiva de las APIs
 
-Estos nombres son ilustrativos. Su estructura, parámetros, respuestas, validaciones y manejo de errores se definirán siguiendo el formato estándar solicitado por la asignatura.
+Con los contenedores levantados, se puede acceder a Swagger UI:
 
-## 10. Tecnologías
+- Customers: http://localhost:3002/docs
+- Catalog: http://localhost:3003/docs
+- Orders: http://localhost:3005/docs
+- Requests: http://localhost:3004/docs
 
-Las tecnologías del proyecto están pendientes de selección.
+También se encuentran disponibles las especificaciones OpenAPI JSON/YAML de Customers, Catalog y Requests.
 
-| Componente | Tecnología | Estado |
-|---|---|---|
-| Frontend | Por definir | Pendiente |
-| Backend / API | Por definir | Pendiente |
-| Base de datos | Por definir | Pendiente |
-| Diagramas | PlantUML | Propuesto |
-| Control de versiones | Git y GitHub | Definido |
-| Pruebas | Por definir | Pendiente |
+## 10. Pruebas y validaciones
+
+El proyecto cuenta con pruebas automatizadas para verificar el comportamiento de los servicios.
+
+Desde la raíz:
+
+### Ejecutar pruebas
+
+```bash
+npm test
+```
+
+### Verificar tipos TypeScript
+
+```bash
+npm run typecheck
+```
+
+### Verificar formato
+
+```bash
+npm run format:check
+```
+
+### Aplicar formato
+
+```bash
+npm run format
+```
+
+### Ejecutar lint en los workspaces que lo implementan
+
+```bash
+npm run lint --workspaces --if-present
+```
+
+Los comandos deben ejecutarse desde la raíz del repositorio.
 
 ## 11. Estructura del repositorio
 
-La estructura inicial propuesta para organizar el proyecto es la siguiente:
-
 ```text
-portal-clientes-plasticos/
-├── README.md
+.
+├── database/
+│   ├── V1_MER.pdf
+│   └── V1_MER.sql
+│
 ├── docs/
-│   ├── requirements/
-│   │   ├── functional-requirements.md
-│   │   ├── non-functional-requirements.md
-│   │   └── technical-requirements.md
 │   ├── adr/
-│   │   └── README.md
 │   ├── diagrams/
-│   │   └── sequence/
-│   └── queries-actions/
-│       └── README.md
-├── src/
-└── tests/
+│   ├── event-storming/
+│   ├── master/
+│   ├── queries-actions/
+│   ├── requirements/
+│   └── informe-puntos-criticos-arquitectura.md
+│
+├── frontend/
+│
+├── gateway/
+│   └── src/
+│
+├── infrastructure/
+│   └── postgres/
+│
+├── JobStories/
+│
+├── packages/
+│   └── platform/
+│
+├── services/
+│   ├── auth-service/
+│   ├── catalog-service/
+│   ├── customers-service/
+│   ├── orders-service/
+│   └── requests-service/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── package.json
+└── README.md
 ```
 
-Esta estructura es inicial y podrá ajustarse cuando se definan las tecnologías y la organización del código.
+## 12. Estado de la implementación
 
-## 12. Equipo de trabajo
+La solución cuenta con los cinco microservicios backend, sus configuraciones de persistencia, autenticación y autorización, imágenes Docker y orquestación mediante Docker Compose.
 
-| Integrante | Responsabilidad |
-|---|---|
-| Shannel Bejarano - 2379498 - [Nel10](https://github.com/Nel10) | Por definir |
-| Juan Esteban Campiño - 2368228 - [Esteban4-CRo](https://github.com/Esteban4-CRo) | Por definir |
-| Gustavo Salazar Urrutia - 2460579 - [Miuted-wakeup](https://github.com/Miuted-wakeup) | Por definir |
-| Simon Sepulveda Velasco - 2460266 - [Sepul11](https://github.com/Sepul11) | Por definir |
-| Jhon Deibyd Tabares Huertas - 2260175 [JhonDeibydTabares](https://github.com/JhonDeibydTabares) | Por definir |
+Se han realizado verificaciones de compilación, pruebas automatizadas, disponibilidad de endpoints y flujos de integración entre servicios.
 
-Las responsabilidades se asignarán de común acuerdo entre los integrantes del equipo.
+El frontend y la integración de todas las operaciones de los microservicios en el Gateway permanecen fuera del alcance implementado en esta versión.
 
-## 13. Estado del proyecto
+---
 
-- [x] Crear la estructura inicial de documentación.
-- [ ] Validar la descripción y el alcance del proyecto.
-- [ ] Definir los requerimientos funcionales.
-- [ ] Definir los requerimientos no funcionales.
-- [ ] Definir los requerimientos técnicos y las épicas.
-- [ ] Seleccionar la arquitectura y las tecnologías.
-- [ ] Documentar los ADRs.
-- [ ] Elaborar los diagramas de secuencia en PlantUML.
-- [ ] Documentar las Queries y Actions con el formato estándar.
-- [ ] Implementar las funcionalidades acordadas.
-- [ ] Realizar pruebas y validar los requerimientos.
+**Repositorio:** [Desarrollo de software – Portal de Clientes Mapromet](https://github.com/Miuted-wakeup/Desarrollo-de-soft-proyecto)
 
-## 14. Contribuciones
-
-Todos los integrantes deberán trabajar sobre el repositorio compartido, mantener la documentación actualizada y registrar los cambios realizados mediante Git.
-
-Las convenciones de ramas, commits y revisión de cambios serán acordadas por el equipo.
-
-## 15. Consideraciones finales
-
-Este README es un documento vivo. Su contenido se actualizará conforme avance el análisis, el diseño, la implementación y las pruebas del Portal de Clientes.
-
-Las funcionalidades, tecnologías y decisiones arquitectónicas descritas como propuestas deberán validarse antes de considerarse definitivas.
-
-## Job Stories
-
-Las nueve Job Stories propuestas para el análisis del proyecto se encuentran en la carpeta [JobStories/](JobStories/).
+**Rama de integración:** `integracion-microservicios`

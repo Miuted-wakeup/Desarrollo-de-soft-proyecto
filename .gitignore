@@ -1,2 +1,25 @@
+# Variables de entorno y secretos
 .env
+.env.*
+!.env.example
 **/.env
+**/.env.*
+!**/.env.example
+
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Archivos compilados
+dist/
+**/dist/
+
+# Cobertura de pruebas
+coverage/
+**/coverage/
+
+# Archivos del sistema
+.DS_Store
+
+# Clientes generados por Prisma
+**/generated/

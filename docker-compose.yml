@@ -3,17 +3,13 @@ services:
     image: postgres:16-alpine
     container_name: mapromet-postgres
     restart: unless-stopped
-
     env_file:
       - .env
-
     ports:
       - "${POSTGRES_PORT}:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
       interval: 5s
@@ -22,28 +18,153 @@ services:
 
   auth-service:
     build:
-      context: ./services/auth-service
+      context: .
       dockerfile: Dockerfile
-
+      args:
+        WORKSPACE: "@mapromet/auth-service"
+        PRISMA_SCRIPT: "generate"
+        PORT: 3001
     container_name: mapromet-auth-service
     restart: unless-stopped
-
-    env_file:
-      - ./services/auth-service/.env
-
     environment:
+      NODE_ENV: production
       PORT: 3001
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: auth_db
-
+      DATABASE_URL: ${AUTH_DATABASE_URL:?Define AUTH_DATABASE_URL en .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
     ports:
       - "3001:3001"
-
     depends_on:
       postgres:
         condition: service_healthy
 
+  customers-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WORKSPACE: "@mapromet/customers-service"
+        PRISMA_SCRIPT: "prisma:generate"
+        PORT: 3002
+    container_name: mapromet-customers-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DATABASE_URL: ${CUSTOMERS_DATABASE_URL:?Define CUSTOMERS_DATABASE_URL en .env}
+      AUTH_MODE: jwt
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WORKSPACE: "@mapromet/catalog-service"
+        PRISMA_SCRIPT: "prisma:generate"
+        PORT: 3003
+    container_name: mapromet-catalog-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      DATABASE_URL: ${CATALOG_DATABASE_URL:?Define CATALOG_DATABASE_URL en .env}
+      AUTH_MODE: jwt
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+    ports:
+      - "3003:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WORKSPACE: "orders-service"
+        PRISMA_SCRIPT: "prisma:generate"
+        PORT: 3005
+    container_name: mapromet-orders-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3005
+      DATABASE_URL: ${ORDERS_DATABASE_URL:?Define ORDERS_DATABASE_URL en .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+      CUSTOMERS_URL: http://customers-service:3002
+    ports:
+      - "3005:3005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      customers-service:
+        condition: service_started
+
+  requests-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WORKSPACE: "@mapromet/requests-service"
+        PRISMA_SCRIPT: "prisma:generate"
+        PORT: 3004
+    container_name: mapromet-requests-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3004
+      DATABASE_URL: ${REQUESTS_DATABASE_URL:?Define REQUESTS_DATABASE_URL en .env}
+      AUTH_MODE: jwt
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+    ports:
+      - "3004:3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WORKSPACE: "@mapromet/gateway"
+        PORT: 3000
+    container_name: mapromet-api-gateway
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-mapromet-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-mapromet-portal}
+      AUTH_URL: http://auth-service:3001
+      CUSTOMERS_URL: http://customers-service:3002
+      CATALOG_URL: http://catalog-service:3003
+      UPSTREAM_TIMEOUT_MS: 5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      auth-service:
+        condition: service_started
+      customers-service:
+        condition: service_started
+      catalog-service:
+        condition: service_started
+
 volumes:
   postgres_data:
-

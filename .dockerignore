@@ -1,0 +1,29 @@
+.git
+.gitignore
+
+node_modules
+**/node_modules
+
+dist
+**/dist
+coverage
+**/coverage
+
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+*.log
+.DS_Store
+
+# Variables de entorno
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Clientes Prisma generados localmente
+**/generated/
