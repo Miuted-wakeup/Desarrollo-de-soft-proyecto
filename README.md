@@ -93,9 +93,14 @@ Historias orientadas a describir las necesidades de los usuarios, sus contextos 
 
 ### 4.4. Decisiones arquitectónicas (ADR)
 
-Documento consolidado de decisiones relacionadas con la arquitectura de la solución y sus criterios técnicos.
+Cada registro distingue la decisión de diseño de su implementación en la entrega integrada.
 
-- [ADR – Arquitectura de Microservicios](docs/adr/ADR_Portal_Clientes_Plasticos_Microservicios.pdf)
+- [ADR-001 — Arquitectura de microservicios](docs/adr/ADR-001-arquitectura-microservicios.md)
+- [ADR-002 — Tecnologías de frontend y backend](docs/adr/ADR-002-tecnologias-frontend-backend.md)
+- [ADR-003 — PostgreSQL por servicio](docs/adr/ADR-003-postgresql.md)
+- [ADR-004 — Autenticación y autorización](docs/adr/ADR-004-autenticacion-autorizacion.md)
+
+- [PDF consolidado original](docs/adr/ADR_Portal_Clientes_Plasticos_Microservicios.pdf)
 
 ### 4.5. Diagramas de secuencia
 
